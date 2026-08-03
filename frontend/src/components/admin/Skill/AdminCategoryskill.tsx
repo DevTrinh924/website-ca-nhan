@@ -1,6 +1,3 @@
-
-
-
 import { useEffect, useState } from 'react';
 import CategoryskillServer from '../../../services/CategoryskillServer';
 import type { danh_muc_ky_nang } from '../../../types/model';
@@ -178,7 +175,7 @@ const AdminCategoryskill = () => {
                         <form onSubmit={handleCategorySkillSubmit}>
                             <div className='row'>
                                 <div className="form-group">
-                                    <label>Tên Danh Mục Kỹ Năng <span style={{ color: 'red' }}>*</span></label>
+                                    <label>Tên Danh Mục Kỹ Năng <span className="required">*</span></label>
                                     <input
                                         type="text"
                                         className="form-control"
@@ -208,9 +205,9 @@ const AdminCategoryskill = () => {
                         <table className="admin-table">
                             <thead>
                                 <tr>
-                                    <th style={{ width: '10%' }}>STT</th>
-                                    <th style={{ width: '75%' }}>Tên Danh Mục Kỹ Năng</th>
-                                    <th style={{ width: '15%' }}>Hành Động</th>
+                                    <th>STT</th>
+                                    <th>Tên Danh Mục Kỹ Năng</th>
+                                    <th>Hành Động</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -218,12 +215,11 @@ const AdminCategoryskill = () => {
                                     currentItems.map((categorySkill, index) => (
                                         <tr key={categorySkill.id_dm}>
                                             <td>{indexOfFirstItem + index + 1}</td>
-                                            <td style={{ fontWeight: '500' }}>{categorySkill.ten_dm_kn}</td>
+                                            <td className="cell-strong">{categorySkill.ten_dm_kn}</td>
                                             <td>
                                                 <button
                                                     className="action-btn edit-btn"
                                                     onClick={() => handleEditCategoryskill(categorySkill)}
-                                                    style={{ marginRight: '8px' }}
                                                 >
                                                     Sửa
                                                 </button>
@@ -238,7 +234,7 @@ const AdminCategoryskill = () => {
                                     ))
                                 ) : (
                                     <tr>
-                                        <td colSpan={3} style={{ textAlign: 'center', padding: '40px' }}>
+                                        <td colSpan={3} className="table-empty">
                                             📭 Không có danh mục kỹ năng nào
                                         </td>
                                     </tr>

@@ -1,127 +1,102 @@
-import { useEffect, useState } from 'react';
-import SkillServer from '../../services/SkillServer';
-import CategoryServer from '../../services/CategoryskillServer';
-import type { ky_nang , danh_muc_ky_nang} from '../../types/model';
+import { useEffect, useState, useRef } from 'react'
+import { motion, useInView } from 'framer-motion'
+import SkillServer from '../../services/SkillServer'
+import CategoryServer from '../../services/CategoryskillServer'
+import type { ky_nang, danh_muc_ky_nang } from '../../types/model'
+
+
 
 const Skills = () => {
-  const [skills, setSkills] = useState<ky_nang[]>([]);
-   const [categories, setCategories] = useState<danh_muc_ky_nang[]>([]);
-  const [searchTerm, setSearchTerm] = useState("");
-  // Lấy danh sách kỹ năng
-  const laydanhsachkinang = async () => {
-    try {
-      const skillServer = new SkillServer();
-      const data = await skillServer.getAllSkills();
-      const sapxepdanhsach = [...data].sort((a, b) => b.id - a.id);
-      setSkills(sapxepdanhsach);
-    } catch (error) {
-      console.error('Lỗi khi lấy danh sách kỹ năng:', error);
-    }
-  }
-    // Lấy danh sách danh mục kỹ năng
-  const laydanhsachcategoryskill = async () => {
-    try {
-      const categoryServer = new CategoryServer();
-      const data = await categoryServer.getAllCategoryskill();
-      const sapxepdanhsach = [...data].sort((a, b) => b.id_dm - a.id_dm);
-      setCategories(sapxepdanhsach);
-    } catch (error) {
-      console.error('Lỗi khi lấy danh sách phân loại kỹ năng:', error);
-    }
-  }
-  
+  const [skills, setSkills] = useState<ky_nang[]>([])
+  const [categories, setCategories] = useState<danh_muc_ky_nang[]>([])
+  const [searchTerm, setSearchTerm] = useState('')
+  const ref = useRef<HTMLElement>(null)
+  const inView = useInView(ref, { once: true, margin: '-60px' })
+
   useEffect(() => {
-    laydanhsachcategoryskill();
-    laydanhsachkinang();
-  }, []);
-    // Hàm lấy tên danh mục theo id
-  const getCategoryName = (id_dm: number) => {
-    const category = categories.find(cat => cat.id_dm === id_dm);
-    return category ? category.ten_dm_kn : 'Chưa phân loại';
-  };
+    const load = async () => {
+      try {
+        const [skillData, catData] = await Promise.all([
+          new SkillServer().getAllSkills(),
+          new CategoryServer().getAllCategoryskill(),
+        ])
+        setSkills([...skillData].sort((a, b) => b.id - a.id))
+        setCategories([...catData].sort((a, b) => b.id_dm - a.id_dm))
+      } catch (e) { console.error(e) }
+    }
+    load()
+  }, [])
 
-  // Lọc theo tên
-  const filteredSkills = skills.filter((skill) =>
-    skill.ten_kn.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const getCatName = (id: number) => categories.find(c => c.id_dm === id)?.ten_dm_kn ?? 'Khác'
 
-  // Nhóm theo category - xử lý trường hợp phân loại rỗng
-  const groupedSkills = filteredSkills.reduce<Record<string, ky_nang[]>>((acc, skill) => {
-    const category = getCategoryName(skill.id_dm) || 'Khác';
-    acc[category] = [...(acc[category] || []), skill];
-    return acc;
-  }, {});
-
+  const filtered = skills.filter(s => s.ten_kn.toLowerCase().includes(searchTerm.toLowerCase()))
+  const grouped = filtered.reduce<Record<string, ky_nang[]>>((acc, s) => {
+    const cat = getCatName(s.id_dm)
+    acc[cat] = [...(acc[cat] ?? []), s]
+    return acc
+  }, {})
 
   return (
-    <section className="skills" id="Skills">
-      <div className="container">
-        <div className="section-title">
-          <h2>Kỹ Năng</h2>
-          <p>
-           Những công nghệ và kỹ năng tôi sử dụng để xây dựng các sản phẩm chất lượng,
-            hiện đại và tối ưu trải nghiệm người dùng.
-          </p>
+    <section id="Skills" ref={ref} className="skills-section">
+      {/* Nền xoay tròn thuần CSS — nhẹ, không cần WebGL */}
+      <div className="skills-orbit-bg">
+        <div className="ring" />
+        <div className="ring" />
+        <div className="ring">
+          <span className="dot" />
         </div>
-        <div className="skill-container">
-          <div className="search-skill">
+        <div className="core" />
+      </div>
+
+      <div className="wrap">
+        <div  className="section-title">
+          <p className="label">// KỸ NĂNG</p>
+          <h2>Kỹ Năng</h2>
+          <p>Công nghệ và kỹ năng tôi sử dụng để xây dựng sản phẩm chất lượng</p>
+        </div>
+
+        <div className="skills-search">
+          <div className="search-wrap">
+            <svg className="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.35-4.35" />
+            </svg>
             <input
-              title="Tìm kiếm kỹ năng"
               type="text"
-              className="search-input"
-              name="search"
               placeholder="Tìm kiếm kỹ năng..."
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={e => setSearchTerm(e.target.value)}
             />
-            <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width={20}
-                height={20}
-                fill="currentColor"
-                className="bi bi-search"
-                viewBox="0 0 16 16"
-                >
-                <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
-                </svg>
-
           </div>
-          <div className="skill-count">
-            <p>
-              Đang hiển thị {filteredSkills.length}/{skills.length} kỹ năng
-            </p>
-          </div>
+          <span className="count">{filtered.length}/{skills.length} kỹ năng</span>
         </div>
 
-        {filteredSkills.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '40px' }}>
-            <p>Không tìm thấy kỹ năng nào phù hợp với từ khóa "{searchTerm}"</p>
-            {searchTerm && (
-              <button 
-                onClick={() => setSearchTerm("")}
-                className="btn"
-                style={{ marginTop: '10px' }}
-              >
-                Hiển thị tất cả
-              </button>
-            )}
+        {filtered.length === 0 ? (
+          <div   className="skills-empty">
+            <p>Không tìm thấy "{searchTerm}"</p>
+            <button onClick={() => setSearchTerm('')}>Hiện tất cả</button>
           </div>
         ) : (
-          <div className="skills-container">
-            {Object.entries(groupedSkills).map(([phanloai, skillList]) => (
-              <div className="skill-category" key={phanloai}>
-                <h3>{phanloai}</h3>
-                {skillList.map((skill) => (
-                    <div className="skill" key={skill.id}>
-                      <div className="skill-info">
-                        <span>{skill.ten_kn}</span>
-                        <span>{skill.muc_do}%</span>
-                      </div>
-                      <div className="skill-bar">
-                        <div className="skill-progress"
-                          style={{ width: `${skill.muc_do}%` }}/>
-                      </div>
+          <div className="skills-grid">
+            {Object.entries(grouped).map(([cat, list], gi) => (
+              <div key={cat}  className="skill-category">
+                <h3>{cat}<span className="skill-count">{list.length}</span></h3>
+
+                {list.map((skill, idx) => (
+                  <div key={skill.id} className="skill-item">
+                    <div className="skill-header">
+                      <span className="skill-name">{skill.ten_kn}</span>
+                      <span className="skill-level">{skill.muc_do}%</span>
                     </div>
+                    <div className="skill-bar">
+                      <motion.div
+                        className="skill-bar-fill"
+                        initial={{ width: 0 }}
+                        animate={inView ? { width: `${skill.muc_do}%` } : {}}
+                        transition={{ duration: 1, delay: gi * 0.04 + idx * 0.02, ease: [0.22, 0.61, 0.36, 1] }}
+                      />
+                    </div>
+                  </div>
                 ))}
               </div>
             ))}
@@ -129,7 +104,7 @@ const Skills = () => {
         )}
       </div>
     </section>
-  );
-};
+  )
+}
 
-export default Skills;
+export default Skills

@@ -1,4 +1,4 @@
-
+import '../../../assets/css/admin.css';
 import AdminMessage from '../Message/Adminmessage';
 import AdminSkill from '../Skill/Adminskill';
 import AdminProjects from '../projects/AdminProjects';
@@ -26,10 +26,14 @@ const AdminDashboard = () => {
           </button>
           <h2>Quản Lý Dự Án</h2>
           <div className="admin-tabs"  >
-            <div className={`admin-tab ${activeTab === "projects" ? "active" : ""}`} id="projects" onClick={() => setActiveTab('projects')}>Dự Án</div>
-            <div className={`admin-tab ${activeTab === "skills" ? "active" : ""}`} id="skills" onClick={() => setActiveTab('skills')}>Kỹ Năng</div>
-            <div className={`admin-tab ${activeTab === "categories" ? "active" : ""}`} id="categories" onClick={() => setActiveTab('categories')}>Danh Mục Kỹ Năng</div>
-            <div className={`admin-tab ${activeTab === "messages" ? "active" : ""}`} id="messages" onClick={() => setActiveTab('messages')}>Tin Nhắn</div>
+            <div className={`admin-tab ${activeTab === "projects" ? "active" : ""}`}
+             id="projects" onClick={() => setActiveTab('projects')}>Dự Án</div>
+            <div className={`admin-tab ${activeTab === "skills" ? "active" : ""}`}
+             id="skills" onClick={() => setActiveTab('skills')}>Kỹ Năng</div>
+            <div className={`admin-tab ${activeTab === "categories" ? "active" : ""}`}
+             id="categories" onClick={() => setActiveTab('categories')}>Danh Mục Kỹ Năng</div>
+            <div className={`admin-tab ${activeTab === "messages" ? "active" : ""}`}
+             id="messages" onClick={() => setActiveTab('messages')}>Tin Nhắn</div>
           </div>
           {activeTab === "projects" && <AdminProjects />}
 

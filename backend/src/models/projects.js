@@ -5,8 +5,8 @@ class Projects {
     static async getAll() {
         try {
             const sql = 'SELECT * FROM du_an ORDER BY id DESC';
-            const [rows] = await db.query(sql);
-            return rows;
+            const result = await db.query(sql);
+            return result.rows;
         } catch (error) {
             throw new Error(`Lỗi khi lấy dữ liệu: ${error.message}`);
         }
@@ -15,9 +15,9 @@ class Projects {
     // Lấy dự án theo ID
     static async getById(id) {
         try {
-            const sql = 'SELECT * FROM du_an WHERE id = ?';
-            const [rows] = await db.query(sql, [id]);
-            return rows.length > 0 ? rows[0] : null;
+            const sql = 'SELECT * FROM du_an WHERE id = $1';
+            const result = await db.query(sql, [id]);
+            return result.rows.length > 0 ? result.rows[0] : null;
         } catch (error) {
             throw new Error(`Lỗi khi lấy dự án: ${error.message}`);
         }
@@ -26,9 +26,11 @@ class Projects {
     // Thêm dự án mới
     static async add(project) {
         try {
-            const sql = 'INSERT INTO du_an SET ?';
-            const [result] = await db.query(sql, [project]);
-            return result.insertId;
+            const { ten, hinh = null, mo_ta = null, cong_nghe = null, link_demo = null, link_ma_nguon = null } = project;
+            const sql = `INSERT INTO du_an (ten, hinh, mo_ta, cong_nghe, link_demo, link_ma_nguon)
+                         VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`;
+            const result = await db.query(sql, [ten, hinh, mo_ta, cong_nghe, link_demo, link_ma_nguon]);
+            return result.rows[0].id;
         } catch (error) {
             throw new Error(`Lỗi khi thêm dự án: ${error.message}`);
         }
@@ -37,9 +39,12 @@ class Projects {
     // Cập nhật dự án
     static async update(id, project) {
         try {
-            const sql = 'UPDATE du_an SET ? WHERE id = ?';
-            const [result] = await db.query(sql, [project, id]);
-            return result.affectedRows;
+            const { ten, hinh = null, mo_ta = null, cong_nghe = null, link_demo = null, link_ma_nguon = null } = project;
+            const sql = `UPDATE du_an
+                         SET ten = $1, hinh = $2, mo_ta = $3, cong_nghe = $4, link_demo = $5, link_ma_nguon = $6
+                         WHERE id = $7`;
+            const result = await db.query(sql, [ten, hinh, mo_ta, cong_nghe, link_demo, link_ma_nguon, id]);
+            return result.rowCount;
         } catch (error) {
             throw new Error(`Lỗi khi cập nhật dự án: ${error.message}`);
         }
@@ -48,14 +53,13 @@ class Projects {
     // Xóa dự án
     static async delete(id) {
         try {
-            const sql = 'DELETE FROM du_an WHERE id = ?';
-            const [result] = await db.query(sql, [id]);
-            return result.affectedRows;
+            const sql = 'DELETE FROM du_an WHERE id = $1';
+            const result = await db.query(sql, [id]);
+            return result.rowCount;
         } catch (error) {
             throw new Error(`Lỗi khi xóa dự án: ${error.message}`);
         }
     }
 }
 
-// Sửa thành export ES6
 export default Projects;

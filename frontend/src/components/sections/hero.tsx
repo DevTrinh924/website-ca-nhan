@@ -1,95 +1,190 @@
+import { useRef, useEffect, useMemo, type RefObject } from 'react'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { Stars } from '@react-three/drei'
+import * as THREE from 'three'
 
-const Hero = () => {
-    return (
-        <>
-            <section className="hero" id="Hero">
-                <div className="container">
-                    <div className="hero-wrapper">
-                        <div className="hero-content">
-                            <h1>Xin chào! Tôi là </h1>
-                            <h2> Trịnh Minh Khánh</h2>
-                            <h3 className="job-title">
-                                Web Developer &
-                                <div className="div-title">
-                                    <span id="jobTitle" className="job-title-text"> UI/UX Designer</span>
-                                </div>
-                            </h3>
-                            <p>
-                                Tôi là một Frontend Web Developer & UI/UX Designer trẻ đầy nhiệt huyết.
-                                Tôi yêu thích việc biến những ý tưởng sáng tạo thành giao diện web hiện đại, trực quan và giàu trải nghiệm người dùng.
-                                Mục tiêu của tôi là mang đến những sản phẩm số không chỉ đẹp mắt mà còn mượt mà và dễ sử dụng...
-                            </p>
-                            <a href="#Project" className="btn">Xem Dự Án</a>
-                            <div className="social-icons">
-                                <a href="https://github.com/DevTrinh924">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width={25} height={25} viewBox="0 0 640 640">
-                                        <path d="M237.9 461.4C237.9 463.4 235.6 465 232.7 465C229.4 465.3 227.1 463.7 227.1 461.4C227.1 459.4 229.4 457.8 232.3 457.8C235.3 457.5 237.9 459.1 237.9 461.4zM206.8 456.9C206.1 458.9 208.1 461.2 211.1 461.8C213.7 462.8 216.7 461.8 217.3 459.8C217.9 457.8 216 455.5 213 454.6C210.4 453.9 207.5 454.9 206.8 456.9zM251 455.2C248.1 455.9 246.1 457.8 246.4 460.1C246.7 462.1 249.3 463.4 252.3 462.7C255.2 462 257.2 460.1 256.9 458.1C256.6 456.2 253.9 454.9 251 455.2zM316.8 72C178.1 72 72 177.3 72 316C72 426.9 141.8 521.8 241.5 555.2C254.3 557.5 258.8 549.6 258.8 543.1C258.8 536.9 258.5 502.7 258.5 481.7C258.5 481.7 188.5 496.7 173.8 451.9C173.8 451.9 162.4 422.8 146 415.3C146 415.3 123.1 399.6 147.6 399.9C147.6 399.9 172.5 401.9 186.2 425.7C208.1 464.3 244.8 453.2 259.1 446.6C261.4 430.6 267.9 419.5 275.1 412.9C219.2 406.7 162.8 398.6 162.8 302.4C162.8 274.9 170.4 261.1 186.4 243.5C183.8 237 175.3 210.2 189 175.6C209.9 169.1 258 202.6 258 202.6C278 197 299.5 194.1 320.8 194.1C342.1 194.1 363.6 197 383.6 202.6C383.6 202.6 431.7 169 452.6 175.6C466.3 210.3 457.8 237 455.2 243.5C471.2 261.2 481 275 481 302.4C481 398.9 422.1 406.6 366.2 412.9C375.4 420.8 383.2 435.8 383.2 459.3C383.2 493 382.9 534.7 382.9 542.9C382.9 549.4 387.5 557.3 400.2 555C500.2 521.8 568 426.9 568 316C568 177.3 455.5 72 316.8 72zM169.2 416.9C167.9 417.9 168.2 420.2 169.9 422.1C171.5 423.7 173.8 424.4 175.1 423.1C176.4 422.1 176.1 419.8 174.4 417.9C172.8 416.3 170.5 415.6 169.2 416.9zM158.4 408.8C157.7 410.1 158.7 411.7 160.7 412.7C162.3 413.7 164.3 413.4 165 412C165.7 410.7 164.7 409.1 162.7 408.1C160.7 407.5 159.1 407.8 158.4 408.8zM190.8 444.4C189.2 445.7 189.8 448.7 192.1 450.6C194.4 452.9 197.3 453.2 198.6 451.6C199.9 450.3 199.3 447.3 197.3 445.4C195.1 443.1 192.1 442.8 190.8 444.4zM179.4 429.7C177.8 430.7 177.8 433.3 179.4 435.6C181 437.9 183.7 438.9 185 437.9C186.6 436.6 186.6 434 185 431.7C183.6 429.4 181 428.4 179.4 429.7z" />
-                                    </svg>
-                                </a>
-                                <a href="https://www.facebook.com/khanh.trinh.276220">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width={25} height={25} fill="currentColor" className="bi bi-facebook" viewBox="0 0 16 16">
-                                        <path d="M16 8.049c0-4.446-3.582-8.05-8-8.05C3.58 0-.002 3.603-.002 8.05c0 4.017 2.926 7.347 6.75 7.951v-5.625h-2.03V8.05H6.75V6.275c0-2.017 1.195-3.131 3.022-3.131.876 0 1.791.157 1.791.157v1.98h-1.009c-.993 0-1.303.621-1.303 1.258v1.51h2.218l-.354 2.326H9.25V16c3.824-.604 6.75-3.934 6.75-7.951" />
-                                    </svg>
-                                </a>
-                                <a href="https://www.instagram.com/_twminkkahs.dev_/?__pwa=1">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width={25} height={25} fill="currentColor" className="bi bi-instagram" viewBox="0 0 16 16">
-                                        <path d="M8 0C5.829 0 5.556.01 4.703.048 3.85.088 3.269.222 2.76.42a3.9 3.9 0 0 0-1.417.923A3.9 3.9 0 0 0 .42 2.76C.222 3.268.087 3.85.048 4.7.01 5.555 0 5.827 0 8.001c0 2.172.01 2.444.048 3.297.04.852.174 1.433.372 1.942.205.526.478.972.923 1.417.444.445.89.719 1.416.923.51.198 1.09.333 1.942.372C5.555 15.99 5.827 16 8 16s2.444-.01 3.298-.048c.851-.04 1.434-.174 1.943-.372a3.9 3.9 0 0 0 1.416-.923c.445-.445.718-.891.923-1.417.197-.509.332-1.09.372-1.942C15.99 10.445 16 10.173 16 8s-.01-2.445-.048-3.299c-.04-.851-.175-1.433-.372-1.941a3.9 3.9 0 0 0-.923-1.417A3.9 3.9 0 0 0 13.24.42c-.51-.198-1.092-.333-1.943-.372C10.443.01 10.172 0 7.998 0zm-.717 1.442h.718c2.136 0 2.389.007 3.232.046.78.035 1.204.166 1.486.275.373.145.64.319.92.599s.453.546.598.92c.11.281.24.705.275 1.485.039.843.047 1.096.047 3.231s-.008 2.389-.047 3.232c-.035.78-.166 1.203-.275 1.485a2.5 2.5 0 0 1-.599.919c-.28.28-.546.453-.92.598-.28.11-.704.24-1.485.276-.843.038-1.096.047-3.232.047s-2.39-.009-3.233-.047c-.78-.036-1.203-.166-1.485-.276a2.5 2.5 0 0 1-.92-.598 2.5 2.5 0 0 1-.6-.92c-.109-.281-.24-.705-.275-1.485-.038-.843-.046-1.096-.046-3.233s.008-2.388.046-3.231c.036-.78.166-1.204.276-1.486.145-.373.319-.64.599-.92s.546-.453.92-.598c.282-.11.705-.24 1.485-.276.738-.034 1.024-.044 2.515-.045zm4.988 1.328a.96.96 0 1 0 0 1.92.96.96 0 0 0 0-1.92m-4.27 1.122a4.109 4.109 0 1 0 0 8.217 4.109 4.109 0 0 0 0-8.217m0 1.441a2.667 2.667 0 1 1 0 5.334 2.667 2.667 0 0 1 0-5.334" />
-                                    </svg>
-                                </a>
-                                <a href="https://zalo.me/0766602094" target="_blank" rel="noopener noreferrer">
-                                    <svg
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        width={35}
-                                        height={35}
-                                        viewBox="0 0 48 48"
-                                        role="img"
-                                        aria-label="Zalo"
-                                    >
+type MouseRef = RefObject<{ x: number; y: number }>
 
-                                        <g transform="translate(6,12)">
-                                            {/* chữ Zalo (dùng font hệ thống; nếu cần chuẩn vector, mình có thể convert đường path) */}
-                                            <text
-                                                x="0"
-                                                y="18"
-                                                fontFamily="Arial, Helvetica, sans-serif"
-                                                fontWeight="700"
-                                                fontSize="18"
-                                                fill="#030303ff"
-                                                letterSpacing="-0.5"
-                                            >
-                                                Zalo
-                                            </text>
-                                        </g>
-                                    </svg>
-
-                                </a>
-                                {/* gmail */}
-                                <a href="mailto:khanhtrinh276220@gmail.com">
-                                    <svg
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        width={25}
-                                        height={25}
-                                        fill="currentColor"
-                                        className="bi bi-envelope-at-fill"
-                                        viewBox="0 0 16 16"
-                                    >
-                                        <path d="M2 2A2 2 0 0 0 .05 3.555L8 8.414l7.95-4.859A2 2 0 0 0 14 2zm-2 9.8V4.698l5.803 3.546zm6.761-2.97-6.57 4.026A2 2 0 0 0 2 14h6.256A4.5 4.5 0 0 1 8 12.5a4.49 4.49 0 0 1 1.606-3.446l-.367-.225L8 9.586zM16 9.671V4.697l-5.803 3.546.338.208A4.5 4.5 0 0 1 12.5 8c1.414 0 2.675.652 3.5 1.671" />
-                                        <path d="M15.834 12.244c0 1.168-.577 2.025-1.587 2.025-.503 0-1.002-.228-1.12-.648h-.043c-.118.416-.543.643-1.015.643-.77 0-1.259-.542-1.259-1.434v-.529c0-.844.481-1.4 1.26-1.4.585 0 .87.333.953.63h.03v-.568h.905v2.19c0 .272.18.42.411.42.315 0 .639-.415.639-1.39v-.118c0-1.277-.95-2.326-2.484-2.326h-.04c-1.582 0-2.64 1.067-2.64 2.724v.157c0 1.867 1.237 2.654 2.57 2.654h.045c.507 0 .935-.07 1.18-.18v.731c-.219.1-.643.175-1.237.175h-.044C10.438 16 9 14.82 9 12.646v-.214C9 10.36 10.421 9 12.485 9h.035c2.12 0 3.314 1.43 3.314 3.034zm-4.04.21v.227c0 .586.227.8.581.8.31 0 .564-.17.564-.743v-.367c0-.516-.275-.708-.572-.708-.346 0-.573.245-.573.791" />
-                                    </svg>
-
-
-                                </a>
-
-
-                            </div>
-                        </div>
-                        <div className="hero-image">
-                            <img src="src/assets/images/z6863651949240_018_42788884f375f512dffc0de08d561780.jpg" alt="Hero Image" />
-                        </div>
-                    </div>
-                </div>
-            </section>
-        </>
-    );
+/* ── Theo dõi chuột 1 lần duy nhất, dùng chung cho cả cảnh ── */
+function useMouseRef(): MouseRef {
+  const mouse = useRef({ x: 0, y: 0 })
+  useEffect(() => {
+    let raf = 0
+    const onMove = (e: MouseEvent) => {
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(() => {
+        mouse.current = { x: e.clientX / window.innerWidth - 0.5, y: e.clientY / window.innerHeight - 0.5 }
+      })
+    }
+    window.addEventListener('mousemove', onMove, { passive: true })
+    return () => { window.removeEventListener('mousemove', onMove); cancelAnimationFrame(raf) }
+  }, [])
+  return mouse
 }
-export default Hero;
+
+/* ── 3D Scene (nhẹ) ── */
+function Floor() {
+  const geo = useMemo(() => new THREE.PlaneGeometry(40, 40, 10, 10), [])
+  const mat = useMemo(() => new THREE.MeshStandardMaterial({
+    color: '#0f172a', wireframe: true, transparent: true, opacity: 0.25,
+  }), [])
+  return <mesh geometry={geo} material={mat} rotation={[-Math.PI / 2.5, 0, 0]} position={[0, -2.5, -4]} />
+}
+
+function FloatingCube({ pos, color, speed, mouse }: { pos: [number, number, number]; color: string; speed: number; mouse: MouseRef }) {
+  const mesh = useRef<THREE.Mesh>(null)
+  useFrame((_, delta) => {
+    if (!mesh.current) return
+    const dt = Math.min(delta, 1 / 30)
+    mesh.current.rotation.x += dt * speed
+    mesh.current.rotation.y += dt * speed * 0.7
+    const lerp = 1 - Math.exp(-4 * dt)
+    mesh.current.position.x += (pos[0] + mouse.current.x * 1.5 - mesh.current.position.x) * lerp
+    mesh.current.position.y += (pos[1] - mouse.current.y * 1.5 - mesh.current.position.y) * lerp
+  })
+  return (
+    <mesh ref={mesh} position={pos}>
+      <octahedronGeometry args={[0.55, 0]} />
+      <meshStandardMaterial color={color} wireframe emissive={color} emissiveIntensity={0.4} />
+    </mesh>
+  )
+}
+
+function MouseCamera({ mouse }: { mouse: MouseRef }) {
+  const { camera } = useThree()
+  useFrame((_, delta) => {
+    const dt = Math.min(delta, 1 / 30)
+    const lerp = 1 - Math.exp(-3 * dt)
+    camera.position.x += (mouse.current.x * 1.2 - camera.position.x) * lerp
+    camera.position.y += (-mouse.current.y * 0.8 - camera.position.y) * lerp
+    camera.lookAt(0, 0, 0)
+  })
+  return null
+}
+
+function HeroScene({ mouse }: { mouse: MouseRef }) {
+  return (
+    <>
+      <ambientLight intensity={0.3} />
+      <pointLight position={[5, 5, 5]} intensity={1.2} color="#22d3ee" />
+      <pointLight position={[-5, -3, 3]} intensity={0.8} color="#818cf8" />
+      <Stars radius={80} depth={50} count={1200} factor={4} fade speed={1.2} />
+      <Floor />
+      <FloatingCube pos={[-2.2, 0.8, 0]} color="#22d3ee" speed={0.6} mouse={mouse} />
+      <FloatingCube pos={[2.5, -0.5, -1]} color="#818cf8" speed={0.4} mouse={mouse} />
+      <MouseCamera mouse={mouse} />
+    </>
+  )
+}
+
+const SOCIALS = [
+  { href: 'https://github.com/DevTrinh924', label: 'GitHub', icon: 'github' },
+  { href: 'https://www.facebook.com/khanh.trinh.276220', label: 'Facebook', icon: 'facebook' },
+  { href: 'https://www.instagram.com/_twminkkahs.dev_/', label: 'Instagram', icon: 'instagram' },
+  { href: 'https://zalo.me/0766602094', label: 'Zalo', icon: 'zalo' },
+  { href: 'mailto:khanhtrinh276220@gmail.com', label: 'Email', icon: 'email' },
+]
+
+const SOCIAL_ICONS: Record<string, React.ReactNode> = {
+  github: (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 .5A11.5 11.5 0 0 0 .5 12c0 5.1 3.29 9.4 7.86 10.93.57.1.78-.25.78-.55v-2.1c-3.2.7-3.87-1.4-3.87-1.4-.53-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.64 1.58.24 2.75.12 3.04.74.8 1.18 1.82 1.18 3.08 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .3.2.66.79.55A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5Z" />
+    </svg>
+  ),
+  facebook: (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5 3.66 9.15 8.44 9.94v-7.03H7.9v-2.9h2.54V9.85c0-2.51 1.49-3.9 3.77-3.9 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56v1.88h2.78l-.44 2.9h-2.34V22c4.78-.8 8.44-4.95 8.44-9.94Z" />
+    </svg>
+  ),
+  instagram: (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 2c2.72 0 3.06.01 4.12.06 1.06.05 1.79.22 2.43.47.66.26 1.21.6 1.76 1.15.5.5.9 1.1 1.15 1.76.25.64.42 1.37.47 2.43.05 1.06.06 1.4.06 4.12s-.01 3.06-.06 4.12c-.05 1.06-.22 1.79-.47 2.43a4.9 4.9 0 0 1-1.15 1.76 4.9 4.9 0 0 1-1.76 1.15c-.64.25-1.37.42-2.43.47-1.06.05-1.4.06-4.12.06s-3.06-.01-4.12-.06c-1.06-.05-1.79-.22-2.43-.47a4.9 4.9 0 0 1-1.76-1.15 4.9 4.9 0 0 1-1.15-1.76c-.25-.64-.42-1.37-.47-2.43C2.01 15.06 2 14.72 2 12s.01-3.06.06-4.12c.05-1.06.22-1.79.47-2.43.26-.66.6-1.21 1.15-1.76A4.9 4.9 0 0 1 5.44.54C6.08.29 6.81.12 7.87.07 8.94.01 9.28 0 12 0Zm0 5.35A6.65 6.65 0 1 0 12 18.65 6.65 6.65 0 0 0 12 5.35Zm0 10.97a4.32 4.32 0 1 1 0-8.64 4.32 4.32 0 0 1 0 8.64Zm6.9-11.23a1.56 1.56 0 1 1-3.11 0 1.56 1.56 0 0 1 3.11 0Z" />
+    </svg>
+  ),
+  zalo: <span className="social-zalo">Zalo</span>,
+  email: (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <rect x="2" y="4" width="20" height="16" rx="2" />
+      <path d="M22 7l-10 7L2 7" />
+    </svg>
+  ),
+}
+const TITLES = [
+  "Frontend Web Developer",
+  "React.js Developer",
+  "Next.js Developer",
+  "TypeScript Developer",
+  "JavaScript Developer",
+  "Full Stack Developer",
+  "UI/UX Developer",
+  "Software Engineer",
+];
+
+
+export default function Hero() {
+  const mouse = useMouseRef()
+  const titleIdx = useRef(0)
+  const spanRef = useRef<HTMLSpanElement>(null)
+
+  useEffect(() => {
+    const cycle = () => {
+      titleIdx.current = (titleIdx.current + 1) % TITLES.length
+      const el = spanRef.current
+      if (!el) return
+      el.style.opacity = '0'
+      setTimeout(() => { el.textContent = TITLES[titleIdx.current]; el.style.opacity = '1' }, 300)
+    }
+    const iv = setInterval(cycle, 2500)
+    return () => clearInterval(iv)
+  }, [])
+
+  return (
+    <section className="hero-section">
+      <div className="hero-canvas">
+        <Canvas camera={{ position: [0, 0, 6], fov: 60 }} dpr={[1, 1.5]}>
+          <HeroScene mouse={mouse} />
+        </Canvas>
+      </div>
+
+      <div className="hero-content">
+        <div className="hero-inner">
+          <div
+            className="hero-text"
+          >
+            <p className="greeting">// XIN CHÀO, TÔI LÀ</p>
+            <h1>Trịnh Minh Khánh</h1>
+            <div className="title-rotator">
+              <span ref={spanRef}>{TITLES[0]}</span>
+            </div>
+            <p className="description">
+             Tôi là <strong>Web Developer</strong> đam mê xây dựng những
+        giao diện hiện đại, tối ưu hiệu năng và mang đến trải nghiệm người dùng
+        mượt mà. Luôn học hỏi công nghệ mới và sẵn sàng tạo ra những sản phẩm
+        chất lượng với React.js, Next.js, TypeScript và UI/UX.
+            </p>
+            <div className="hero-actions">
+              <a href="#Project" className="btn-primary gradient">Xem Dự Án</a>
+              <a href="#contact" className="btn-primary outline">Liên Hệ</a>
+            </div>
+            <div className="hero-socials">
+              {SOCIALS.map(s => (
+                <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label} className="social-icon">
+                  {SOCIAL_ICONS[s.icon]}
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <div className="hero-avatar"
+          >
+            <div className="avatar-wrapper">
+              <div className="glow-ring" />
+              <div className="ring-bg" />
+              <img src="src/assets/images/z6863651949240_018_42788884f375f512dffc0de08d561780.jpg" alt="Trịnh Minh Khánh" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}

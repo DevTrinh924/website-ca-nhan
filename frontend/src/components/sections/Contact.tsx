@@ -1,189 +1,112 @@
-import { useState } from 'react';
-import ContactServer from '../../services/ContactServer';
-import type { tin_nhan } from '../../types/model';
+import { useState, useRef } from 'react'
+import { motion, useInView } from 'framer-motion'
+import ContactServer from '../../services/ContactServer'
+import type { tin_nhan } from '../../types/model'
 
-const Contact = () => {
-    const [formData, setFormData] = useState<Omit<tin_nhan, 'id'>>({
-        ten: '',
-        Email: '',
-        Tin_Nhan: '',
-    });
-    
-    const [isSubmitting, setIsSubmitting] = useState(false);
+const fadeUp = (delay = 0) => ({
+    hidden: { opacity: 0, y: 24 },
+    show: { opacity: 1, y: 0, transition: { delay, duration: 0.7, ease: 'easeOut' as const } },
+})
 
-    // Xử lý submit form
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        
-        // Validate form
-        if (!formData.ten || !formData.Email || !formData.Tin_Nhan) {
-            alert('Vui lòng điền đầy đủ thông tin');
-            return;
-        }
+const CONTACT_ITEMS = [
+    {
+        label: 'Địa Chỉ', value: 'Xã Thăng Trường, TP. Đà Nẵng', color: 'cyan',
+        icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></svg>
+    },
+    {
+        label: 'Email', value: 'khanhtmpd10456@gmail.com', color: 'violet',
+        icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="2" y="4" width="20" height="16" rx="2" /><path d="M22 6l-10 7L2 6" /></svg>
+    },
+    {
+        label: 'Điện Thoại', value: '0766 602 094', color: 'cyan',
+        icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" /></svg>
+    },
+]
 
-        // Validate email
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailRegex.test(formData.Email)) {
-            alert('Email không hợp lệ');
-            return;
-        }
+const SOCIALS = [
+    { href: 'https://github.com/DevTrinh924', label: 'Github', icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5A11.5 11.5 0 0 0 .5 12c0 5.1 3.29 9.4 7.86 10.93.57.1.78-.25.78-.55v-2.1c-3.2.7-3.87-1.4-3.87-1.4-.53-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.64 1.58.24 2.75.12 3.04.74.8 1.18 1.82 1.18 3.08 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .3.2.66.79.55A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5Z" /></svg> },
+    { href: 'https://www.facebook.com/khanh.trinh.276220', label: 'Facebook', icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5 3.66 9.15 8.44 9.94v-7.03H7.9v-2.9h2.54V9.85c0-2.51 1.49-3.9 3.77-3.9 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56v1.88h2.78l-.44 2.9h-2.34V22c4.78-.8 8.44-4.95 8.44-9.94Z" /></svg> },
+    { href: 'https://www.instagram.com/_twminkkahs.dev_/', label: 'Instagram', icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c2.72 0 3.06.01 4.12.06 1.06.05 1.79.22 2.43.47.66.26 1.21.6 1.76 1.15.5.5.9 1.1 1.15 1.76.25.64.42 1.37.47 2.43.05 1.06.06 1.4.06 4.12s-.01 3.06-.06 4.12c-.05 1.06-.22 1.79-.47 2.43a4.9 4.9 0 0 1-1.15 1.76 4.9 4.9 0 0 1-1.76 1.15c-.64.25-1.37.42-2.43.47-1.06.05-1.4.06-4.12.06s-3.06-.01-4.12-.06c-1.06-.05-1.79-.22-2.43-.47a4.9 4.9 0 0 1-1.76-1.15 4.9 4.9 0 0 1-1.15-1.76c-.25-.64-.42-1.37-.47-2.43C2.01 15.06 2 14.72 2 12s.01-3.06.06-4.12c.05-1.06.22-1.79.47-2.43.26-.66.6-1.21 1.15-1.76A4.9 4.9 0 0 1 5.44.54C6.08.29 6.81.12 7.87.07 8.94.01 9.28 0 12 0Zm0 5.35A6.65 6.65 0 1 0 12 18.65 6.65 6.65 0 0 0 12 5.35Zm0 10.97a4.32 4.32 0 1 1 0-8.64 4.32 4.32 0 0 1 0 8.64Zm6.9-11.23a1.56 1.56 0 1 1-3.11 0 1.56 1.56 0 0 1 3.11 0Z" /></svg> },
+    { href: 'https://zalo.me/0766602094', label: 'Zalo', icon: <span className="social-zalo">Zalo</span> },
+]
 
-        setIsSubmitting(true);
+export default function Contact() {
+    const [form, setForm] = useState<Omit<tin_nhan, 'id'>>({ ten: '', Email: '', Tin_Nhan: '' })
+    const [sending, setSending] = useState(false)
+    const [sent, setSent] = useState(false)
+    const ref = useRef<HTMLElement>(null)
+    const inView = useInView(ref, { once: true, margin: '-60px' })
 
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+        setForm(prev => ({ ...prev, [e.target.name]: e.target.value }))
+
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault()
+        if (!form.ten || !form.Email || !form.Tin_Nhan) return alert('Vui lòng điền đầy đủ thông tin')
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.Email)) return alert('Email không hợp lệ')
+        setSending(true)
         try {
-            const contactServer = new ContactServer();
-            await contactServer.addMessage(formData as tin_nhan);
-            alert('Cảm ơn bạn đã liên hệ! Tin nhắn đã được gửi thành công.');
-            resetForm();
-        } catch (error) {
-            console.error('Lỗi khi thêm tin nhắn:', error);
-            alert('Có lỗi xảy ra khi gửi tin nhắn. Vui lòng thử lại sau.');
-        } finally {
-            setIsSubmitting(false);
-        }
-    };
-
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-        const { name, value } = e.target;
-        setFormData(prev => ({ 
-            ...prev, 
-            [name]: value 
-        }));
-    };
-
-    const resetForm = () => {
-        setFormData({ 
-            ten: '',
-            Email: '',
-            Tin_Nhan: '' 
-        });
-    };
+            await new ContactServer().addMessage(form as tin_nhan)
+            setSent(true); setForm({ ten: '', Email: '', Tin_Nhan: '' })
+            setTimeout(() => setSent(false), 4000)
+        } catch { alert('Có lỗi xảy ra. Vui lòng thử lại.') }
+        finally { setSending(false) }
+    }
 
     return (
-        <>
-            <section className="contact" id="contact">
-                <div className="container">
-                    <div className="section-title">
-                        <h2>Liên Hệ Với Tôi</h2>
-                        <p>
-                            Tôi luôn sẵn sàng thảo luận về các dự án và cơ hội hợp tác mới. Hãy liên
-                            hệ với tôi bằng cách điền vào form này hoặc thông qua các thông tin liên
-                            hệ bên dưới.
-                        </p>
-                    </div>
-                    <div className="contact-container">
-                        <div className="contact-info">
-                            <div className="contact-item">
-                                <div className="contact-icon">
-                                    <svg
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        width={16}
-                                        height={16}
-                                        fill="currentColor"
-                                        className="bi bi-geo-alt-fill"
-                                        viewBox="0 0 16 16"
-                                    >
-                                        <path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10m0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6" />
-                                    </svg>
-                                </div>
-                                <div>
-                                    <h3>Địa Chỉ</h3>
-                                    <p>Xã Thăng Trường, Thành Phố Đà Nẵng</p>
-                                </div>
-                            </div>
-                            <div className="contact-item">
-                                <div className="contact-icon">
-                                    <svg
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        width={16}
-                                        height={16}
-                                        fill="currentColor"
-                                        className="bi bi-envelope-at-fill"
-                                        viewBox="0 0 16 16"
-                                    >
-                                        <path d="M2 2A2 2 0 0 0 .05 3.555L8 8.414l7.95-4.859A2 2 0 0 0 14 2zm-2 9.8V4.698l5.803 3.546zm6.761-2.97-6.57 4.026A2 2 0 0 0 2 14h6.256A4.5 4.5 0 0 1 8 12.5a4.49 4.49 0 0 1 1.606-3.446l-.367-.225L8 9.586zM16 9.671V4.697l-5.803 3.546.338.208A4.5 4.5 0 0 1 12.5 8c1.414 0 2.675.652 3.5 1.671" />
-                                        <path d="M15.834 12.244c0 1.168-.577 2.025-1.587 2.025-.503 0-1.002-.228-1.12-.648h-.043c-.118.416-.543.643-1.015.643-.77 0-1.259-.542-1.259-1.434v-.529c0-.844.481-1.4 1.26-1.4.585 0 .87.333.953.63h.03v-.568h.905v2.19c0 .272.18.42.411.42.315 0 .639-.415.639-1.39v-.118c0-1.277-.95-2.326-2.484-2.326h-.04c-1.582 0-2.64 1.067-2.64 2.724v.157c0 1.867 1.237 2.654 2.57 2.654h.045c.507 0 .935-.07 1.18-.18v.731c-.219.1-.643.175-1.237.175h-.044C10.438 16 9 14.82 9 12.646v-.214C9 10.36 10.421 9 12.485 9h.035c2.12 0 3.314 1.43 3.314 3.034zm-4.04.21v.227c0 .586.227.8.581.8.31 0 .564-.17.564-.743v-.367c0-.516-.275-.708-.572-.708-.346 0-.573.245-.573.791" />
-                                    </svg>
-                                </div>
-                                <div>
-                                    <h3>Email</h3>
-                                    <p>khanhtmpd10456@gmail.com</p>
-                                </div>
-                            </div>
-                            <div className="contact-item">
-                                <div className="contact-icon">
-                                    <svg
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        width={16}
-                                        height={16}
-                                        fill="currentColor"
-                                        className="bi bi-telephone-fill"
-                                        viewBox="0 0 16 16"
-                                    >
-                                        <path
-                                            fillRule="evenodd"
-                                            d="M1.885.511a1.745 1.745 0 0 1 2.61.163L6.29 2.98c.329.423.445.974.315 1.494l-.547 2.19a.68.68 0 0 0 .178.643l2.457 2.457a.68.68 0 0 0 .644.178l2.189-.547a1.75 1.75 0 0 1 1.494.315l2.306 1.794c.829.645.905 1.87.163 2.611l-1.034 1.034c-.74.74-1.846 1.065-2.877.702a18.6 18.6 0 0 1-7.01-4.42 18.6 18.6 0 0 1-4.42-7.009c-.362-1.03-.037-2.137.703-2.877z"
-                                        />
-                                    </svg>
-                                </div>
-                                <div>
-                                    <h3>Điện Thoại</h3>
-                                    <p>0766602094</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div className="contact-form">
-                            <form id="contactForm" onSubmit={handleSubmit}>
-                                <div className="form-group1">
-                                    <label htmlFor="name">Họ Tên *</label>
-                                    <input 
-                                        type="text" 
-                                        id="name" 
-                                        className="form-control" 
-                                        name="ten" 
-                                        value={formData.ten}
-                                        onChange={handleChange}
-                                        required
-                                    />
-                                </div>
-                                <div className="form-group1">
-                                    <label htmlFor="email">Email *</label>
-                                    <input 
-                                        type="email" 
-                                        id="email"
-                                        className="form-control"
-                                        name="Email" // Sửa thành "Email" để khớp với backend
-                                        value={formData.Email}
-                                        onChange={handleChange}
-                                        required
-                                    />
-                                </div>
-                                <div className="form-group1">
-                                    <label htmlFor="message">Tin Nhắn *</label>
-                                    <textarea
-                                        id="message"
-                                        className="form-control"
-                                        name="Tin_Nhan" // Sửa thành "Tin_Nhan" để khớp với backend
-                                        value={formData.Tin_Nhan}
-                                        onChange={handleChange}
-                                        rows={5}
-                                        required
-                                    />
-                                </div>
-                                <button 
-                                    type="submit" 
-                                    className="btn" 
-                                    disabled={isSubmitting}
-                                >
-                                    {isSubmitting ? 'Đang gửi...' : 'Gửi Tin Nhắn'}
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            </section>
-        </>
-    );
-}
+        <section id="contact" ref={ref} className="contact-section">
+            <div className="wrap">
 
-export default Contact;
+                <motion.div variants={fadeUp(0)} initial="hidden" animate={inView ? 'show' : 'hidden'} className="section-title">
+                    <p className="label">// LIÊN HỆ</p>
+                    <h2>Liên Hệ Với Tôi</h2>
+                    <p>Bạn có ý tưởng hay cơ hội hợp tác? Để lại lời nhắn, tôi sẽ phản hồi sớm nhất.</p>
+                </motion.div>
+
+                <div className="contact-grid">
+
+                    <motion.div variants={fadeUp(0.1)} initial="hidden" animate={inView ? 'show' : 'hidden'} className="contact-info">
+                        {CONTACT_ITEMS.map(item => (
+                            <div key={item.label} className="contact-item">
+                                <div className={`icon-box ${item.color}`}>{item.icon}</div>
+                                <div>
+                                    <p className="label">{item.label}</p>
+                                    <p className="value">{item.value}</p>
+                                </div>
+                            </div>
+                        ))}
+                        <div className="contact-social">
+                            <p className="label">Mạng xã hội</p>
+                            <div className="icons">
+                                {SOCIALS.map(s => (
+                                    <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label} className="social-icon">
+                                        {s.icon}
+                                    </a>
+                                ))}
+                            </div>
+                        </div>
+                    </motion.div>
+
+                    <motion.form variants={fadeUp(0.2)} initial="hidden" animate={inView ? 'show' : 'hidden'} onSubmit={handleSubmit} className="contact-form">
+                        <div className="form-group">
+                            <label htmlFor="ten">Họ Tên *</label>
+                            <input id="ten" type="text" name="ten" value={form.ten} onChange={handleChange} required />
+                        </div>
+                        <div className="form-group">
+                            <label htmlFor="Email">Email *</label>
+                            <input id="Email" type="email" name="Email" value={form.Email} onChange={handleChange} required />
+                        </div>
+                        <div className="form-group">
+                            <label htmlFor="Tin_Nhan">Tin Nhắn *</label>
+                            <textarea id="Tin_Nhan" name="Tin_Nhan" value={form.Tin_Nhan} onChange={handleChange} rows={4} required />
+                        </div>
+                        <button type="submit" className="submit-btn" disabled={sending}>
+                            {sending ? 'Đang gửi...' : sent ? '✓ Đã gửi thành công!' : 'Gửi Tin Nhắn'}
+                        </button>
+                    </motion.form>
+
+                </div>
+            </div>
+        </section>
+    )
+}

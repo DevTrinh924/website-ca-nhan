@@ -269,7 +269,6 @@ const AdminProjects = () => {
                           title='hình ảnh'
                           onChange={handleAvatarChange}
                           accept="image/*"
-                          style={{ display: 'none' }}
                         />
                       </label>
                     </div>
@@ -328,7 +327,7 @@ const AdminProjects = () => {
                         <img
                           src={`http://localhost:3000${project.hinh}`}
                           alt={project.ten}
-                          style={{ width: '50px', height: '50px', objectFit: 'cover' }}
+                          className="table-thumb"
                         />
                       </td>
                       <td className="description-cell">
@@ -373,7 +372,7 @@ const AdminProjects = () => {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan={8} style={{ textAlign: 'center', padding: '20px' }}>
+                    <td colSpan={8} className="table-empty">
                       Chưa có dự án nào
                     </td>
                   </tr>
