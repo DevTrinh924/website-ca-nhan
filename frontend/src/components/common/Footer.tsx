@@ -1,4 +1,4 @@
-import logo from '../../assets/images/logo2.png'
+import logo from '../../assets/images/logo2.PNG'
 
 const NAV_LINKS = [
     { href: '#Hero', label: 'Trang Chủ' },

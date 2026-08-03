@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import logo from '../../assets/images/logo2.png'
+import logo from '../../assets/images/logo2.PNG'
 import cv from '../../assets/cv/TRINH-MINH-KHANH.pdf'
 import AccountApi from '../../services/ClientServer'
 

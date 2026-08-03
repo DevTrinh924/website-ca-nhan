@@ -2,6 +2,7 @@ import { useRef, useEffect, useMemo, type RefObject } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Stars } from '@react-three/drei'
 import * as THREE from 'three'
+import heroAvatar from '../../assets/images/z6863651949240_018_42788884f375f512dffc0de08d561780.jpg'
 
 type MouseRef = RefObject<{ x: number; y: number }>
 
@@ -157,10 +158,10 @@ export default function Hero() {
               <span ref={spanRef}>{TITLES[0]}</span>
             </div>
             <p className="description">
-             Tôi là <strong>Web Developer</strong> đam mê xây dựng những
-        giao diện hiện đại, tối ưu hiệu năng và mang đến trải nghiệm người dùng
-        mượt mà. Luôn học hỏi công nghệ mới và sẵn sàng tạo ra những sản phẩm
-        chất lượng với React.js, Next.js, TypeScript và UI/UX.
+              Tôi là <strong>Web Developer</strong> đam mê xây dựng những
+              giao diện hiện đại, tối ưu hiệu năng và mang đến trải nghiệm người dùng
+              mượt mà. Luôn học hỏi công nghệ mới và sẵn sàng tạo ra những sản phẩm
+              chất lượng với React.js, Next.js, TypeScript và UI/UX.
             </p>
             <div className="hero-actions">
               <a href="#Project" className="btn-primary gradient">Xem Dự Án</a>
@@ -180,7 +181,7 @@ export default function Hero() {
             <div className="avatar-wrapper">
               <div className="glow-ring" />
               <div className="ring-bg" />
-              <img src="src/assets/images/z6863651949240_018_42788884f375f512dffc0de08d561780.jpg" alt="Trịnh Minh Khánh" />
+              <img src={heroAvatar} alt="Trịnh Minh Khánh" />
             </div>
           </div>
         </div>
