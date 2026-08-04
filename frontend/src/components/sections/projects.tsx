@@ -68,7 +68,7 @@ function TiltCard({ project, isActive, onClick }: {
             onMouseLeave={onMouseLeave}
         >
             <div className="card-image">
-                <img src={`http://localhost:3000${project.hinh}`} alt={project.ten} />
+                <img src={`${import.meta.env.VITE_API_URL || 'http://localhost:3000'}${project.hinh}`} alt={project.ten} />
                 <div className="overlay" />
                 <div className="badge">{String(project.id).padStart(2, '0')}</div>
                 <div className="glow-line" />
