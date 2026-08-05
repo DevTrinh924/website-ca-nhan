@@ -43,11 +43,7 @@ body {
   background-color: var(--dark);
 }
 
-.wrap {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 5%;
-}
+
 
 .container {
   width: 90%;
