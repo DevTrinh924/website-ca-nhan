@@ -325,7 +325,7 @@ const AdminProjects = () => {
                       <td>{project.ten}</td>
                       <td>
                         <img
-                          src={`${import.meta.env.VITE_API_URL || 'http://localhost:3000'}${project.hinh}`}
+                          src={project.hinh}
                           alt={project.ten}
                           className="table-thumb"
                         />

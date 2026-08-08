@@ -1,13 +1,12 @@
-import type { ky_nang } from '../../src/types/model';
 import axios from 'axios';
-const API_URL = 'http://localhost:3000/api/skills';
+import type { ky_nang } from '../types/model';
 
+const API_URL = `${import.meta.env.VITE_API_URL}/api/skills`;
 
 class SkillServer {
-    // Lấy toàn bộ kỹ năng
     async getAllSkills(): Promise<ky_nang[]> {
         try {
-            const response = await axios.get(`${API_URL}`);
+            const response = await axios.get(API_URL);
             return (response.data as { data: ky_nang[] }).data;
         } catch (error) {
             console.error('Lỗi khi lấy toàn bộ kỹ năng:', error);
@@ -15,15 +14,11 @@ class SkillServer {
         }
     }
 
-    // Lấy kỹ năng theo ID
     async getSkillById(id: number): Promise<ky_nang> {
         try {
-            const config = {
-                headers: {
-                    'Authorization': `Bearer ${localStorage.getItem('token')}`
-                }
-            };
-            const response = await axios.get(`${API_URL}/${id}`, config);
+            const response = await axios.get(`${API_URL}/${id}`, {
+                headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+            });
             return response.data as ky_nang;
         } catch (error) {
             console.error('Lỗi khi lấy kỹ năng có ID:', id, error);
@@ -31,16 +26,11 @@ class SkillServer {
         }
     }
 
-    // Thêm kỹ năng mới
     async addSkill(skill: ky_nang): Promise<ky_nang> {
         try {
-            const token = localStorage.getItem('token')
-            const config = {
-                headers: {
-                    'Authorization': `Bearer ${token}`
-                }
-            };
-            const response = await axios.post(API_URL, skill, config);
+            const response = await axios.post(API_URL, skill, {
+                headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+            });
             return response.data as ky_nang;
         } catch (error) {
             console.error('Lỗi khi thêm kỹ năng:', error);
@@ -48,16 +38,11 @@ class SkillServer {
         }
     }
 
-    // Cập nhật kỹ năng
     async updateSkill(id: number, skill: ky_nang): Promise<ky_nang> {
         try {
-            const token = localStorage.getItem('token')
-            const config = {
-                headers: {
-                    'Authorization': `Bearer ${token}`
-                }
-            };
-            const response = await axios.put(`${API_URL}/${id}`, skill, config);
+            const response = await axios.put(`${API_URL}/${id}`, skill, {
+                headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+            });
             return response.data as ky_nang;
         } catch (error) {
             console.error('Lỗi khi cập nhật kỹ năng có ID:', id, error);
@@ -65,16 +50,11 @@ class SkillServer {
         }
     }
 
-    // Xóa kỹ năng
     async deleteSkill(id: number): Promise<void> {
         try {
-            const token = localStorage.getItem('token')
-            const config = {
-                headers: {
-                    'Authorization': `Bearer ${token}`
-                }
-            };
-            await axios.delete(`${API_URL}/${id}`, config);
+            await axios.delete(`${API_URL}/${id}`, {
+                headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+            });
         } catch (error) {
             console.error('Lỗi khi xóa kỹ năng có ID:', id, error);
             throw error;

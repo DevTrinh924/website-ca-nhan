@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import axios from 'axios';
-
-const API_URL = 'http://localhost:3000/api/auth';
 import type { quan_tri_vien, ApiResponse, LoginResponse } from '../types/model';
+
+const API_URL = `${import.meta.env.VITE_API_URL}/api/auth`;
 
 class AccountApi {
   // Đăng nhập
@@ -16,7 +16,7 @@ class AccountApi {
           id_user: data.user.id,
           email: data.user.email,
           vai_tro: data.user.vai_tro,
-          mat_khau: ''
+          mat_khau: '',
         });
       }
       return data;
@@ -26,7 +26,11 @@ class AccountApi {
   }
 
   // Đăng ký
-  static async register(userData: { email: string; mat_khau: string; vai_tro?: string }): Promise<ApiResponse<quan_tri_vien>> {
+  static async register(userData: {
+    email: string;
+    mat_khau: string;
+    vai_tro?: string;
+  }): Promise<ApiResponse<quan_tri_vien>> {
     try {
       const response = await axios.post(`${API_URL}/register`, userData);
       return response.data as ApiResponse<quan_tri_vien>;
@@ -40,9 +44,8 @@ class AccountApi {
     try {
       const token = this.getToken();
       if (!token) throw new Error('Chưa đăng nhập');
-      
       const response = await axios.get(`${API_URL}/me`, {
-        headers: { Authorization: `Bearer ${token}` }
+        headers: { Authorization: `Bearer ${token}` },
       });
       return response.data as ApiResponse<quan_tri_vien>;
     } catch (error: any) {
@@ -50,33 +53,27 @@ class AccountApi {
     }
   }
 
-  // Kiểm tra đã đăng nhập chưa
   static isAuthenticated(): boolean {
     return !!this.getToken();
   }
 
-  // Kiểm tra có phải admin không
   static isAdmin(): boolean {
     const user = this.getCurrentUserFromStorage();
     return user?.vai_tro === 'admin';
   }
 
-  // Lấy token từ localStorage
   static getToken(): string | null {
     return localStorage.getItem('token');
   }
 
-  // Lưu token
   private static setToken(token: string): void {
     localStorage.setItem('token', token);
   }
 
-  // Lưu thông tin user
   private static setUser(user: quan_tri_vien): void {
     localStorage.setItem('user', JSON.stringify(user));
   }
 
-  // Lấy thông tin user từ storage
   static getCurrentUserFromStorage(): quan_tri_vien | null {
     const userStr = localStorage.getItem('user');
     if (!userStr) return null;
@@ -87,7 +84,6 @@ class AccountApi {
     }
   }
 
-  // Đăng xuất
   static logout(): void {
     localStorage.removeItem('token');
     localStorage.removeItem('user');

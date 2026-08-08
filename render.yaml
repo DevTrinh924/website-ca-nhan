@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: website-ca-nhan
+    runtime: node
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: FRONTEND_URLS
+        sync: false
+      - key: NODE_ENV
+        value: production
+      - key: DB_POOL_MAX
+        value: "5"

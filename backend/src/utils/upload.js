@@ -1,59 +1,30 @@
-import multer from "multer";
-import path from "path";
-import fs from "fs";
-import { fileURLToPath } from "url";
+import multer from 'multer';
+import { v2 as cloudinary } from 'cloudinary';
+import { CloudinaryStorage } from 'multer-storage-cloudinary';
+import { config } from 'dotenv';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+config();
 
-class Upload {
-  // Tạo thư mục uploads nếu chưa tồn tại
-  constructor() {
-    this.uploadDir = path.join(__dirname, "../uploads");
-    if (!fs.existsSync(this.uploadDir)) {
-      fs.mkdirSync(this.uploadDir, { recursive: true });
-    }
-  }
+// Cấu hình Cloudinary từ biến môi trường
+cloudinary.config({
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET,
+});
 
-  getUploadPath() {
-    return this.uploadDir;
-  }
+// Lưu ảnh thẳng lên Cloudinary — không lưu local disk
+const storage = new CloudinaryStorage({
+    cloudinary,
+    params: {
+        folder: 'portfolio-projects',
+        allowed_formats: ['jpeg', 'jpg', 'png', 'gif'],
+        transformation: [{ width: 1200, crop: 'limit' }],
+    },
+});
 
-  // Cấu hình multer để lưu file
-  getUploadStorage() {
-    return multer.diskStorage({
-      destination: (req, file, cb) => {
-        cb(null, this.getUploadPath());
-      },
-      filename: (req, file, cb) => {
-        const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
-        cb(null, "product-" + uniqueSuffix + path.extname(file.originalname));
-      },
-    });
-  }
-  // Cấu hình multer để lọc file
-  getUploadFilter() {
-    return (req, file, cb) => {
-      const filetypes = /jpeg|jpg|png|gif/;
-      const extname = filetypes.test(
-        path.extname(file.originalname).toLowerCase()
-      );
-      const mimetype = filetypes.test(file.mimetype);
-      if (extname && mimetype) {
-        return cb(null, true);
-      } else {
-        cb("Error: Chỉ chấp nhận file ảnh!");
-      }
-    };
-  }
-  // Cấu hình multer
-  getUploadMulter() {
-    return multer({
-      storage: this.getUploadStorage(),
-      limits: { fileSize: 5 * 1024 * 1024 }, // 5MB
-      fileFilter: this.getUploadFilter(),
-    });
-  }
-}
+const upload = multer({
+    storage,
+    limits: { fileSize: 5 * 1024 * 1024 }, // 5MB
+});
 
-export default new Upload().getUploadMulter();
+export default upload;

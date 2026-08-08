@@ -34,7 +34,8 @@ class ProjectController {
                 cong_nghe: req.body.cong_nghe,
                 link_demo: req.body.link_demo,
                 link_ma_nguon: req.body.link_ma_nguon,
-                hinh: req.file ? `/uploads/${req.file.filename}` : ''
+                // req.file.path = Cloudinary URL khi dùng multer-storage-cloudinary
+                hinh: req.file ? req.file.path : '',
             };
 
             const id = await Projects.add(project);
@@ -53,12 +54,12 @@ class ProjectController {
                 mo_ta: req.body.mo_ta,
                 cong_nghe: req.body.cong_nghe,
                 link_demo: req.body.link_demo,
-                link_ma_nguon: req.body.link_ma_nguon
+                link_ma_nguon: req.body.link_ma_nguon,
             };
 
-            // Nếu có file ảnh mới, cập nhật đường dẫn ảnh
+            // Nếu có file ảnh mới, dùng Cloudinary URL
             if (req.file) {
-                projectData.hinh = `/uploads/${req.file.filename}`;
+                projectData.hinh = req.file.path;
             }
 
             const affectedRows = await Projects.update(id, projectData);
